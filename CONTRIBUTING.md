@@ -31,4 +31,4 @@ Rules the gate and the hooks enforce:
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): subject`, with a subject of 72 characters or fewer.
 - Pull requests are merged by squash, so the **pull request title becomes the commit on `main`**. CI checks the title against the same rules.
 - Fill in the "Checks" section of the pull request template: what you ran, and what you did not run.
-- CodeRabbit comments on each pull request; its comments are suggestions, and the maintainer decides which ones to apply.
+- [CodeRabbit](https://www.coderabbit.ai/) reviews a pull request when the maintainer asks for it (the comment `@coderabbitai review`), usually for key changes such as file parsing, CI or larger logic changes (settings in `.coderabbit.yaml`). Its comments are suggestions; the maintainer decides which ones to apply.
