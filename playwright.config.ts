@@ -13,7 +13,11 @@ const visualProject = {
   testMatch: /visual/,
   use: { ...devices["Desktop Chrome"] },
 };
-const runVisual = Boolean(process.env.CI || process.env.VISUAL);
+// BROWSER_TESTS_EDGE (the Edge on Windows workflow) runs the Chromium projects in the Microsoft Edge that is
+// already on the machine; WebKit and the Linux-only screenshots are left out.
+const inEdge = Boolean(process.env.BROWSER_TESTS_EDGE);
+const edgeChannel = inEdge ? { channel: "msedge" } : {};
+const runVisual = !inEdge && Boolean(process.env.CI || process.env.VISUAL);
 
 // On Linux (the CI image) the browsers get e2e/fonts.conf, so generic sans-serif text renders in
 // a face with bold and Polish letters. Other systems keep their own font setup.
@@ -56,18 +60,22 @@ export default defineConfig({
       // screen. The DOM is the same at every width, so a second project repeated the same scan.
       name: "phone",
       testMatch: /phone|storage|a11y/,
-      use: { ...devices["Pixel 7"], viewport: PHONE_VIEWPORT },
+      use: { ...devices["Pixel 7"], viewport: PHONE_VIEWPORT, ...edgeChannel },
     },
-    {
-      // Mobile Safari handles focus, scrolling and sticky elements differently from Chromium.
-      name: "phone-webkit",
-      testMatch: /phone|storage/,
-      use: { ...devices["iPhone 13"], viewport: PHONE_VIEWPORT },
-    },
+    ...(inEdge
+      ? []
+      : [
+          {
+            // Mobile Safari handles focus, scrolling and sticky elements differently from Chromium.
+            name: "phone-webkit",
+            testMatch: /phone|storage/,
+            use: { ...devices["iPhone 13"], viewport: PHONE_VIEWPORT },
+          },
+        ]),
     {
       name: "desktop-keyboard",
       testMatch: /keyboard/,
-      use: { ...devices["Desktop Chrome"] },
+      use: { ...devices["Desktop Chrome"], ...edgeChannel },
     },
     ...(runVisual ? [visualProject] : []),
   ],
